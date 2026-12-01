@@ -461,7 +461,7 @@ tag the next one.
 
 The Download pages of the website list the packages of the latest release and
 release candidate, read when the website is built. Every published release
-starts a new build through a Cloudflare Pages deploy hook, kept in the
+starts a new build through a Cloudflare deploy hook, kept in the
 `SITE_DEPLOY_HOOK` repository secret (Settings → Secrets and variables →
 Actions → Repository secrets; not a secret of the `release` environment, which
 the Website workflow does not use). The Release job calls it for an RC, and the

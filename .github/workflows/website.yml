@@ -2,7 +2,7 @@ name: Website
 
 # The Download pages of the website list the packages of this repository's
 # releases, read when the website is built. A published release starts a new
-# build through the Cloudflare Pages deploy hook in the SITE_DEPLOY_HOOK secret.
+# build through the Cloudflare deploy hook in the SITE_DEPLOY_HOOK secret.
 #
 # Releases published with GITHUB_TOKEN start no workflow, so the Release job
 # of build.yml calls the hook itself for the release candidates it publishes;
