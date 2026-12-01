@@ -459,6 +459,13 @@ can use. Never move a `v*` tag: the job checks that the tag still points to
 the commit the packages were built from, and fails otherwise. To fix an RC,
 tag the next one.
 
+The Download pages of the website list the packages of the latest release and
+release candidate, read when the website is built. Every published release
+starts a new build through a Cloudflare Pages deploy hook, kept in the
+`SITE_DEPLOY_HOOK` secret: the Release job calls it for an RC, and the
+**Website** workflow when a release is published by hand. To rebuild the
+website at any other time, run the Website workflow.
+
 ### Branch protection
 
 | Branch | Pull request | Required check | Deletion and force-push |

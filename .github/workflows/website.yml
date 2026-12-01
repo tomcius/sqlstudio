@@ -1,0 +1,33 @@
+name: Website
+
+# The Download pages of the website list the packages of this repository's
+# releases, read when the website is built. A published release starts a new
+# build through the Cloudflare Pages deploy hook in the SITE_DEPLOY_HOOK secret.
+#
+# Releases published with GITHUB_TOKEN start no workflow, so the Release job
+# of build.yml calls the hook itself for the release candidates it publishes;
+# this workflow covers the releases people publish (the final drafts).
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  rebuild:
+    name: Rebuild the website
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Call the deploy hook
+        env:
+          SITE_DEPLOY_HOOK: ${{ secrets.SITE_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$SITE_DEPLOY_HOOK" ]; then
+            echo "::warning::SITE_DEPLOY_HOOK is not set; the website is not rebuilt."
+            exit 0
+          fi
+          curl -fsS --retry 3 --retry-all-errors --max-time 30 -X POST -o /dev/null "$SITE_DEPLOY_HOOK"
+          echo "Website rebuild started."
