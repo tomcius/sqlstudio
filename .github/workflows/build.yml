@@ -941,3 +941,23 @@ jobs:
           tools/publish_release.sh --tag "$GITHUB_REF_NAME" \
             --packages artifacts --out "$RUNNER_TEMP/release" --run-url "$RUN_URL" \
             --distros "ubuntu22.04 ubuntu24.04 ubuntu26.04 ubuntu26.10 debian12 debian13"
+      # A release published with GITHUB_TOKEN starts no workflow, so the
+      # website (website.yml) is rebuilt from here for a published RC. A final
+      # release stays a draft here; website.yml runs when it is published.
+      # A failed call only warns: the release is out, and website.yml can be
+      # started by hand. It also runs when publishing reported an error, which
+      # can come after GitHub made the RC public. A repeated call only starts
+      # another build of the same pages. curl's errors are not shown, as they
+      # can contain the hook URL.
+      - name: Rebuild the website
+        if: ${{ !cancelled() && contains(github.ref_name, '-rc') }}
+        env:
+          SITE_DEPLOY_HOOK: ${{ secrets.SITE_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$SITE_DEPLOY_HOOK" ]; then
+            echo "::warning::SITE_DEPLOY_HOOK is not set; the website is not rebuilt."
+          elif curl -fs --retry 3 --retry-all-errors --max-time 30 -X POST -o /dev/null "$SITE_DEPLOY_HOOK"; then
+            echo "Website rebuild started."
+          else
+            echo "::warning::The website rebuild could not be started (curl exit $?); run the Website workflow by hand."
+          fi
